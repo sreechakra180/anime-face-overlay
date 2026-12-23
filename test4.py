@@ -3,6 +3,8 @@ import numpy as np
 import mediapipe as mp
 import os
 
+from overlay import overlay
+
 # ====== CONFIGURATION ======
 # Path to your anime character image (PNG with transparent background works best)
 # Get the directory where the script is located
@@ -88,47 +90,8 @@ while True:
             mouth_right = (int(face_landmarks.landmark[291].x * frame_w), 
                            int(face_landmarks.landmark[291].y * frame_h))
             
-            # Define key points for alignment in anime image
-            src_pts = np.array([
-                [0, anime_h//3],          # Left eye position in anime image
-                [anime_w, anime_h//3],    # Right eye position in anime image
-                [0, 2*anime_h//3],        # Mouth left in anime image
-                [anime_w, 2*anime_h//3]   # Mouth right in anime image
-            ], dtype=np.float32)
-            
-            dst_pts = np.array([
-                left_eye,
-                right_eye,
-                mouth_left,
-                mouth_right
-            ], dtype=np.float32)
-            
-            # Compute affine transformation
-            M = cv2.estimateAffinePartial2D(dst_pts, src_pts)[0]
-            
-            # Warp anime character to match face position and orientation
-            warped_anime = cv2.warpAffine(
-                anime_rgb, 
-                M, 
-                (frame_w, frame_h),
-                flags=cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_CONSTANT,
-                borderValue=0
-            )
-            
-            # Warp the alpha mask
-            warped_mask = cv2.warpAffine(
-                anime_mask,
-                M,
-                (frame_w, frame_h),
-                flags=cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_CONSTANT,
-                borderValue=0
-            )
-            
-            # Blend the anime character with the frame
-            frame = (frame * (1 - warped_mask) + warped_anime * warped_mask).astype(np.uint8)
-    
+            frame = overlay(frame, [left_eye, right_eye, mouth_left, mouth_right], anime_rgb, anime_mask)
+
     # Display the result
     cv2.imshow('Anime Face Replacement', frame)
     

@@ -1,42 +1,64 @@
-# AnimeFaceReplace - Face Mesh Overlay Tool
+# Character Face Overlay
 
-A high-performance real-time computer vision application tracking facial landmarks and overlaying anime character masks using dlib and MediaPipe Face Mesh.
+Places a drawn character over a face and follows its movement.
 
-# Overview
-Real-time graphic overlays on human faces often suffer from alignment drift, lag, and poor perspective mapping when faces rotate. `AnimeFaceReplace` provides a high-fidelity face overlay tool. Using OpenCV, it captures webcam video streams, detects faces via dlib or MediaPipe Face Mesh, maps 68 spatial landmarks, and overlays an anime character mask, applying rotation offsets and perspective warps in real time.
+<!-- demo:start -->
+[![Watch the demo of Character Face Overlay](https://sreechakra180.github.io/project-videos/anime-face-overlay/thumb.jpg)](https://sreechakra180.github.io/project-videos/anime-face-overlay/)
 
-# Core Engineering Highlights
-* **Facial Landmark Mapping**: Details 68 landmark coordinates using dlib and MediaPipe Face Mesh (with refined iris tracking).
-* **Perspective Warping & Alpha Masking**: Calculates coordinate transformation matrices to rotate, scale, and warp overlays to match the user's pose.
-* **Dynamic Face Masking**: Uses alpha channels to blend transparent graphic overlays over live frames.
-* **Optimized Video Capturing**: Configures OpenCV preprocessing pipelines to run frames at low latency.
+**[Watch the video](https://sreechakra180.github.io/project-videos/anime-face-overlay/)** (2:37, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/anime-face-overlay/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
-# System Architecture
+**Status:** Completed - placement tested, camera not tested
+<!-- demo:end -->
+
+## The problem
+
+A flat picture on a face looks wrong as soon as the head turns or moves away.
+
+## What it does
+
+- Follows position, turn and size
+- Uses only four face points
+- Works with your own picture
+- Test without a camera
+
+## How it works
+
 ```mermaid
-graph TD
-    Cam[Webcam Video Stream] --> |Capture Frame| Pre[OpenCV Preprocessor]
-    Pre --> |Face Detection| Landmarks[dlib / MediaPipe Face Mesh]
-    Landmarks --> |Calculate Angles & Scales| Warp[Perspective Warp Engine]
-    Warp --> |Blend Layers| Blend[Alpha Mask Blender]
-    Blend --> |Render Frame| Output[Live Video Output]
+flowchart LR
+    n00["Webcam<br/>Live picture"]
+    n10["Face points<br/>Eyes and mouth"]
+    n20["Best fit<br/>Shift, turn, size"]
+    n30["Overlay<br/>Character on the face"]
+    n00 --> n10
+    n10 --> n20
+    n20 --> n30
 ```
-* **Ingestion Layer**: Captures video frames and optimizes contrast/resolutions.
-* **Landmarks Processor**: Maps facial geometries and calculates head tilt.
-* **Graphics Compositor**: Warps and overlays graphic masks over video frames.
 
-# Tech Stack & Engineering Rationale
-* **Python** -> Rapid prototyping and access to computer vision libraries.
-* **OpenCV** -> High-performance, real-time image processing and camera capture.
-* **dlib / MediaPipe** -> Production-tested, low-latency landmark tracking.
-* **NumPy** -> Fast matrix math for coordinate mapping and image blending.
+| Part | Where | What it does |
+|---|---|---|
+| Main program | `test4.py` | Live version with camera |
+| Placement | `overlay.py` | Shared by both programs |
+| Test | `overlay_demo.py` | Drawn faces, no camera |
 
-# Engineering Challenges Solved
-* **Overlay Drifting on Face Rotations**: 2D graphic overlays look flat and drift when users turn their heads. The tool solves this by calculating rotation angles from facial landmark ratios (e.g. nose-to-jaw distances), warping the overlay image using affine transformations to match the user's pose, ensuring a stable fit.
+## Design decisions
 
-# Future Expansion
-* **3D Mask Modeling**: Import 3D OBJ models and render them over landmarks using OpenGL.
-* **Expression Mapping**: Map landmark movements (smiles, blinks) to trigger animations on the overlay mask.
-* **Webcam Virtual Driver**: Output the composited video feed as a virtual camera source for Zoom or Discord.
+- A best fit of four points is stable
+- One placement function for test and live use
 
-# Developer Notes
-This tool was designed to explore facial landmark tracking. Prototyping compared dlib's model against MediaPipe's Face Mesh, optimizing image blending operations to achieve smooth, real-time rendering.
+## Run it
+
+```
+pip install opencv-python mediapipe numpy
+python overlay_demo.py
+python test4.py
+```
+
+## Built with
+
+Python, MediaPipe, OpenCV
+
+## Known limits
+
+- Not tested with a camera
+- The edge of the picture is rough, a transparent PNG would be better
+- The character picture belongs to its owner
