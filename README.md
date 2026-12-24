@@ -5,7 +5,7 @@ Places a drawn character over a face and follows its movement.
 <!-- demo:start -->
 [![Watch the demo of Character Face Overlay](https://sreechakra180.github.io/project-videos/anime-face-overlay/thumb.jpg)](https://sreechakra180.github.io/project-videos/anime-face-overlay/)
 
-**[Watch the video](https://sreechakra180.github.io/project-videos/anime-face-overlay/)** (2:57, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/anime-face-overlay/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
+**[Watch the video](https://sreechakra180.github.io/project-videos/anime-face-overlay/)** (2:57, AI voice) · [Google Drive](https://drive.google.com/file/d/1loV57uZsOHTFVTaMqiGJotcuf2zdmRiV/view) · **[MP4 file](https://sreechakra180.github.io/project-videos/anime-face-overlay/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
 **Status:** Completed - placement tested, camera not tested
 <!-- demo:end -->
